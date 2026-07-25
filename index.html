@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Halo One 智能耳机，以自适应空间声场、深度降噪与全天舒适佩戴，带来纯粹聆听体验。">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Halo One — 听见，纯粹。</title>
+  <style>
+    :root {
+      --ink:#1d1d1f;
+      --muted:#6e6e73;
+      --blue:#0071e3;
+      --blue-hover:#0077ed;
+      --surface:#f5f5f7;
+      --card:#fff;
+      --line:rgba(0,0,0,.09);
+      --shadow:0 24px 70px rgba(0,0,0,.08);
+      --radius:30px;
+      --max:1180px;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0;
+      color:var(--ink);
+      background:#fff;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+    button, a { font:inherit; }
+    a { color:inherit; text-decoration:none; }
+    button { border:0; }
+    :focus-visible { outline:3px solid var(--blue); outline-offset:4px; }
+    .container { width:min(calc(100% - 40px),var(--max)); margin-inline:auto; }
+    .site-header {
+      position:fixed; inset:0 0 auto; z-index:50;
+      border-bottom:1px solid transparent;
+      transition:background .25s,border-color .25s,box-shadow .25s;
+    }
+    .site-header.scrolled {
+      background:rgba(255,255,255,.78);
+      border-color:var(--line);
+      box-shadow:0 8px 30px rgba(0,0,0,.04);
+      backdrop-filter:saturate(180%) blur(20px);
+    }
+    .nav { height:58px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { display:flex; align-items:center; gap:9px; font-size:16px; font-weight:750; letter-spacing:.12em; }
+    .brand-mark { width:24px; aspect-ratio:1; border-radius:50%; background:conic-gradient(from 160deg,#b4c7ff,#4f68dd,#111a49,#eff3ff,#b4c7ff); box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 4px 14px rgba(70,92,190,.28); }
+    .nav-links { display:flex; align-items:center; gap:30px; font-size:13px; }
+    .nav-links a:not(.button) { color:#424245; transition:color .2s; }
+    .nav-links a:not(.button):hover { color:#000; }
+    .button {
+      display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 18px;
+      border-radius:999px; color:#fff; background:var(--blue); font-size:14px; font-weight:600;
+      cursor:pointer; transition:transform .2s,background .2s,box-shadow .2s;
+    }
+    .button:hover { transform:translateY(-1px); background:var(--blue-hover); box-shadow:0 9px 22px rgba(0,113,227,.22); }
+    .button.secondary { color:var(--blue); background:transparent; padding-inline:8px; }
+    .button.secondary:hover { box-shadow:none; background:rgba(0,113,227,.07); }
+    .menu-toggle { display:none; width:42px; height:42px; border-radius:50%; background:transparent; cursor:pointer; }
+    .menu-toggle span,.menu-toggle::before { content:""; display:block; width:18px; height:1.5px; margin:5px auto; background:#1d1d1f; transition:.2s; }
+
+    .hero {
+      position:relative; min-height:890px; padding:155px 0 80px; overflow:hidden;
+      background:linear-gradient(180deg,#fff 0%,#fafafd 55%,#f1f3f9 100%);
+      text-align:center;
+    }
+    .hero::before {
+      content:""; position:absolute; width:720px; height:720px; left:50%; bottom:-465px; transform:translateX(-50%);
+      background:radial-gradient(circle,#7c8eff55 0%,#93a3ff1f 46%,transparent 70%);
+      filter:blur(5px);
+    }
+    .eyebrow { margin:0 0 14px; color:#565b67; font-size:16px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero h1 { margin:0; font-size:clamp(58px,8vw,112px); line-height:.92; letter-spacing:-.068em; font-weight:750; }
+    .hero .lead { max-width:720px; margin:28px auto 0; color:var(--muted); font-size:clamp(20px,2.4vw,30px); line-height:1.35; letter-spacing:-.025em; }
+    .hero-actions { margin-top:32px; display:flex; justify-content:center; align-items:center; gap:14px; }
+    .hero-actions .button { min-height:48px; padding-inline:24px; }
+    .product-stage { position:relative; height:365px; width:min(720px,92vw); margin:32px auto 0; perspective:1000px; }
+    .halo-glow { position:absolute; left:50%; top:48%; width:420px; height:180px; transform:translate(-50%,-50%); border-radius:50%; background:#7488ff4f; filter:blur(42px); }
+    .headphones { position:absolute; left:50%; top:48%; width:390px; height:290px; transform:translate(-50%,-50%) rotateX(6deg); filter:drop-shadow(0 30px 30px rgba(25,31,67,.28)); }
+    .band {
+      position:absolute; left:56px; top:8px; width:278px; height:232px; border:31px solid #202844; border-bottom:0; border-radius:150px 150px 40px 40px;
+      background:transparent; box-shadow:inset 8px 0 10px rgba(255,255,255,.22),inset -8px 0 12px rgba(0,0,0,.3);
+    }
+    .band::after { content:""; position:absolute; inset:-21px -19px auto; height:28px; border-radius:20px; background:linear-gradient(180deg,#a9b8ec,#3a456d 55%,#202844); opacity:.85; }
+    .cup { position:absolute; top:150px; width:112px; height:137px; border-radius:48px; background:linear-gradient(145deg,#dfe7ff 0%,#7183c1 30%,#293457 72%,#11182e 100%); box-shadow:inset 5px 7px 12px rgba(255,255,255,.42),inset -8px -9px 16px rgba(0,0,0,.4); }
+    .cup::after { content:""; position:absolute; inset:14px; border-radius:37px; border:2px solid rgba(255,255,255,.22); background:radial-gradient(circle at 38% 28%,#7488c6,#1a2242 66%); }
+    .cup.left { left:22px; transform:rotate(7deg); }
+    .cup.right { right:22px; transform:rotate(-7deg); }
+    .stage-note { position:absolute; bottom:6px; left:50%; transform:translateX(-50%); color:#848994; font-size:12px; letter-spacing:.08em; }
+
+    .section { padding:130px 0; }
+    .section-head { max-width:830px; margin-bottom:58px; }
+    .kicker { margin:0 0 14px; color:#7b8090; font-size:15px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .section h2 { margin:0; max-width:880px; font-size:clamp(42px,6.2vw,78px); line-height:1.02; letter-spacing:-.055em; }
+    .section-intro { margin:24px 0 0; max-width:680px; color:var(--muted); font-size:19px; line-height:1.65; }
+    .feature-grid { display:grid; grid-template-columns:1.3fr .7fr; grid-template-rows:repeat(2,310px); gap:22px; }
+    .feature-card { position:relative; padding:38px; border-radius:var(--radius); background:var(--surface); overflow:hidden; }
+    .feature-card.large { grid-row:span 2; color:#fff; background:linear-gradient(160deg,#11152b,#27376f); }
+    .feature-card h3 { margin:0; font-size:clamp(25px,3vw,38px); letter-spacing:-.04em; }
+    .feature-card p { max-width:420px; margin:13px 0 0; color:#74747a; font-size:16px; line-height:1.55; }
+    .feature-card.large p { color:#c5c9d6; }
+    .sound-rings { position:absolute; width:510px; height:510px; left:50%; bottom:-250px; transform:translateX(-50%); border:1px solid #a8b5ff66; border-radius:50%; box-shadow:0 0 0 36px #94a6ff10,0 0 0 78px #94a6ff0b,0 0 0 126px #94a6ff08; }
+    .sound-core { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); width:130px; height:130px; border-radius:50%; background:radial-gradient(circle at 38% 30%,#fff,#8fa2ff 20%,#33458e 58%,#11152b 100%); box-shadow:0 0 80px #7e93ff99; }
+    .battery { position:absolute; right:38px; bottom:36px; color:#aaaeb8; font-size:70px; font-weight:750; letter-spacing:-.08em; }
+    .battery b { color:#63b56f; font-size:28px; letter-spacing:-.02em; }
+    .wave { position:absolute; right:-15px; bottom:15px; width:210px; height:120px; opacity:.8; }
+    .wave i { position:absolute; bottom:0; width:5px; border-radius:5px; background:linear-gradient(#8298ff,#26356f); animation:wave 1.7s ease-in-out infinite; }
+    .wave i:nth-child(1){left:8%;height:25%;}.wave i:nth-child(2){left:20%;height:58%;animation-delay:-.2s}.wave i:nth-child(3){left:32%;height:82%;animation-delay:-.4s}.wave i:nth-child(4){left:44%;height:43%;animation-delay:-.6s}.wave i:nth-child(5){left:56%;height:95%;animation-delay:-.8s}.wave i:nth-child(6){left:68%;height:61%;animation-delay:-1s}.wave i:nth-child(7){left:80%;height:31%;animation-delay:-1.2s}
+    @keyframes wave { 50%{transform:scaleY(.45);opacity:.5} }
+
+    .acoustics { position:relative; min-height:880px; padding:150px 0; color:#f5f5f7; background:#03040a; overflow:hidden; }
+    .acoustics::before { content:""; position:absolute; width:850px; height:850px; right:-300px; top:50%; transform:translateY(-50%); border-radius:50%; background:radial-gradient(circle,#526bdb 0%,#23306d 22%,#090d25 48%,transparent 70%); filter:blur(8px); }
+    .acoustics .container { position:relative; z-index:2; }
+    .acoustics .kicker { color:#889cf6; }
+    .acoustics h2 { max-width:700px; }
+    .acoustics-copy { max-width:580px; margin-top:32px; color:#aeb2bf; font-size:20px; line-height:1.7; }
+    .metric-row { display:flex; gap:70px; margin-top:90px; }
+    .metric strong { display:block; font-size:clamp(52px,7vw,88px); line-height:1; letter-spacing:-.065em; }
+    .metric span { display:block; margin-top:12px; color:#8e93a2; font-size:15px; }
+
+    .design-grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:22px; align-items:stretch; }
+    .material-card,.comfort-card { position:relative; min-height:570px; border-radius:var(--radius); overflow:hidden; }
+    .material-card { padding:38px; color:#fff; background:linear-gradient(155deg,#717ba0,#27304d 52%,#14192b); }
+    .comfort-card { padding:42px; background:#f2efe9; }
+    .material-card h3,.comfort-card h3 { margin:0; max-width:440px; font-size:clamp(30px,4vw,48px); line-height:1.08; letter-spacing:-.045em; }
+    .material-card p,.comfort-card p { max-width:420px; color:#c6cada; line-height:1.65; }
+    .comfort-card p { color:#6e6e73; }
+    .material-orb { position:absolute; width:410px; height:410px; left:50%; bottom:-175px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle at 38% 28%,#f7f9ff 0 5%,#a7b7e6 22%,#4f608f 54%,#15203e 100%); box-shadow:inset 20px 20px 28px rgba(255,255,255,.35),0 30px 70px rgba(0,0,0,.32); }
+    .comfort-figure { position:absolute; right:5%; bottom:-16%; width:58%; height:76%; border-radius:150px 150px 40px 40px; background:linear-gradient(140deg,#fff,#d7d0c5 50%,#8f8679); transform:rotate(-10deg); box-shadow:-20px 40px 60px rgba(70,62,50,.2); }
+    .comfort-figure::before { content:""; position:absolute; width:46%; height:40%; left:25%; top:13%; border:22px solid #2e3858; border-bottom:0; border-radius:120px 120px 0 0; }
+    .comfort-figure::after { content:""; position:absolute; width:42%; height:32%; left:28%; top:43%; border-radius:50%; background:radial-gradient(circle,#8292c8,#253053 68%); }
+
+    .specs { background:var(--surface); }
+    .spec-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:64px; border-radius:var(--radius); overflow:hidden; background:#dedee3; }
+    .spec { min-height:245px; padding:34px; display:flex; flex-direction:column; justify-content:space-between; background:#fff; }
+    .spec strong { font-size:clamp(42px,5vw,68px); line-height:1; letter-spacing:-.06em; }
+    .spec small { color:#8a8a90; font-size:14px; line-height:1.5; }
+    .buy { padding:120px 0; text-align:center; }
+    .buy-panel { position:relative; padding:100px 30px; border-radius:38px; overflow:hidden; background:linear-gradient(135deg,#eef2ff,#fff 45%,#eef0f8); }
+    .buy-panel::before,.buy-panel::after { content:""; position:absolute; width:280px; height:280px; border-radius:50%; background:#7c90ff35; filter:blur(25px); }
+    .buy-panel::before { left:-100px; top:-140px; }.buy-panel::after { right:-120px; bottom:-160px; }
+    .buy-panel > * { position:relative; z-index:1; }
+    .buy h2 { margin-inline:auto; }
+    .price { margin:28px 0 24px; color:#58585d; font-size:24px; }
+    .buy-actions { display:flex; justify-content:center; gap:14px; }
+    footer { padding:28px 0 38px; border-top:1px solid var(--line); color:#7c7c82; font-size:12px; }
+    .footer-row { display:flex; justify-content:space-between; gap:24px; }
+    .footer-links { display:flex; gap:22px; }
+
+    [data-reveal] { opacity:0; transform:translateY(28px); transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1); }
+    [data-reveal].is-visible { opacity:1; transform:none; }
+    .no-js [data-reveal] { opacity:1; transform:none; }
+    dialog { width:min(92vw,500px); padding:0; border:0; border-radius:28px; box-shadow:0 35px 100px rgba(0,0,0,.25); }
+    dialog::backdrop { background:rgba(0,0,0,.36); backdrop-filter:blur(10px); }
+    .dialog-inner { padding:38px; text-align:center; }
+    .dialog-icon { width:70px; height:70px; margin:0 auto 20px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#8da0e6 28%,#283660 75%); box-shadow:0 16px 35px rgba(50,70,140,.25); }
+    .dialog-inner h2 { margin:0; font-size:30px; letter-spacing:-.04em; }
+    .dialog-inner p { margin:14px 0 25px; color:var(--muted); line-height:1.6; }
+
+    @media (max-width:900px) {
+      .nav-links {
+        position:absolute; left:0; right:0; top:58px; display:none; padding:18px 20px 28px; flex-direction:column; align-items:flex-start; gap:19px;
+        background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); backdrop-filter:blur(20px);
+      }
+      .nav-links.is-open { display:flex; }
+      .menu-toggle { display:block; }
+      .feature-grid { grid-template-columns:1fr; grid-template-rows:520px 270px 270px; }
+      .design-grid { grid-template-columns:1fr; }
+      .material-card,.comfort-card { min-height:520px; }
+      .spec-grid { grid-template-columns:repeat(2,1fr); }
+      .metric-row { gap:40px; }
+    }
+    @media (max-width:640px) {
+      .container { width:min(calc(100% - 28px),var(--max)); }
+      .hero { min-height:790px; padding-top:125px; }
+      .hero .lead { font-size:20px; }
+      .product-stage { height:300px; margin-top:35px; transform:scale(.82); transform-origin:top center; }
+      .section { padding:90px 0; }
+      .section-intro { font-size:17px; }
+      .feature-card { padding:28px; }
+      .acoustics { min-height:800px; padding:110px 0; }
+      .metric-row { flex-direction:column; gap:34px; margin-top:60px; }
+      .design-grid { gap:14px; }
+      .material-card,.comfort-card { min-height:480px; padding:30px; }
+      .spec-grid { grid-template-columns:1fr; }
+      .spec { min-height:175px; }
+      .buy { padding:72px 0; }
+      .buy-panel { padding:72px 20px; border-radius:28px; }
+      .buy-actions { flex-direction:column; align-items:center; }
+      .footer-row { flex-direction:column; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:0s !important; }
+    }
+  </style>
+</head>
+<body class="no-js">
+  <header class="site-header" id="site-header">
+    <nav class="nav container" aria-label="主导航">
+      <a class="brand" href="#overview" aria-label="Halo One 首页"><span class="brand-mark" aria-hidden="true"></span>HALO</a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开菜单"><span></span></button>
+      <div class="nav-links" id="nav-links">
+        <a href="#overview">概览</a>
+        <a href="#acoustics">声学</a>
+        <a href="#design">设计</a>
+        <a class="button" href="#buy">购买</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="overview">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Halo One</p>
+        <h1 data-reveal>听见，纯粹。</h1>
+        <p class="lead" data-reveal>自适应空间声场，让每一次聆听<br>都更接近真实。</p>
+        <div class="hero-actions" data-reveal>
+          <a class="button" href="#acoustics">进一步了解</a>
+          <a class="button secondary" href="#buy">购买 <span aria-hidden="true">›</span></a>
+        </div>
+        <div class="product-stage" data-reveal aria-label="Halo One 深空蓝耳机艺术图">
+          <div class="halo-glow" aria-hidden="true"></div>
+          <div class="headphones" aria-hidden="true">
+            <div class="band"></div>
+            <div class="cup left"></div>
+            <div class="cup right"></div>
+          </div>
+          <p class="stage-note">深空蓝 · 一体成型铝合金</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">感受每一个细节</p>
+          <h2 id="features-title">声音，从未如此有空间感。</h2>
+          <p class="section-intro">Halo One 用实时头部追踪重建声音的位置与距离。音乐不再只在耳边，而是自然地存在于你周围。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card large" data-reveal>
+            <h3>自适应空间声场</h3>
+            <p>每秒进行数千次声学计算，为不同内容与空间实时塑造更开阔、更精确的听感。</p>
+            <div class="sound-rings" aria-hidden="true"></div><div class="sound-core" aria-hidden="true"></div>
+          </article>
+          <article class="feature-card" data-reveal>
+            <h3>最长 40 小时续航</h3>
+            <p>从通勤到远行，一次充电，全天陪伴。</p>
+            <div class="battery" aria-hidden="true">40<b>h</b></div>
+          </article>
+          <article class="feature-card" data-reveal>
+            <h3>高清通话</h3>
+            <p>六麦克风阵列准确分离人声与环境噪声。</p>
+            <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="acoustics" id="acoustics" aria-labelledby="acoustics-title">
+      <div class="container">
+        <p class="kicker" data-reveal>深度主动降噪</p>
+        <h2 id="acoustics-title" data-reveal>世界很响。<br>你可以选择安静。</h2>
+        <p class="acoustics-copy" data-reveal>内外双向麦克风持续感知环境，Halo Engine 以反向声波精准抵消噪声。开启通透模式，又能自然听见身边的一切。</p>
+        <div class="metric-row" data-reveal>
+          <div class="metric"><strong>2×</strong><span>更强低频降噪能力</span></div>
+          <div class="metric"><strong>48k</strong><span>每秒环境采样次数</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="design" aria-labelledby="design-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">为长久佩戴而设计</p>
+          <h2 id="design-title">轻盈，贴合。<br>几乎忘了它的存在。</h2>
+        </div>
+        <div class="design-grid">
+          <article class="material-card" data-reveal>
+            <h3>一体成型<br>航空级铝合金</h3>
+            <p>轻量骨架带来可靠支撑，细腻阳极氧化表面经得起每日使用。</p>
+            <div class="material-orb" aria-hidden="true"></div>
+          </article>
+          <article class="comfort-card" data-reveal>
+            <h3>柔软记忆耳垫，<br>为你的轮廓自然塑形。</h3>
+            <p>透气织物与渐进式夹持力，在稳固与舒适之间取得平衡。</p>
+            <div class="comfort-figure" aria-hidden="true"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section specs" aria-labelledby="specs-title">
+      <div class="container">
+        <p class="kicker" data-reveal>精密，落在每一个数字里</p>
+        <h2 id="specs-title" data-reveal>轻装上阵，<br>实力满格。</h2>
+        <div class="spec-grid" data-reveal>
+          <div class="spec"><strong>286g</strong><small>精心配重<br>轻盈不压头</small></div>
+          <div class="spec"><strong>40h</strong><small>关闭降噪时<br>最长续航</small></div>
+          <div class="spec"><strong>5min</strong><small>快速充电<br>畅听 4 小时</small></div>
+          <div class="spec"><strong>3</strong><small>深空蓝、月光银<br>与砂岩金</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="buy" id="buy" aria-labelledby="buy-title">
+      <div class="container">
+        <div class="buy-panel" data-reveal>
+          <p class="eyebrow">Halo One</p>
+          <h2 id="buy-title">把纯粹，戴在耳边。</h2>
+          <p class="price">¥1,299 起</p>
+          <div class="buy-actions">
+            <button class="button" id="purchase-open" type="button">购买</button>
+            <a class="button secondary" href="mailto:hello@halo.example">咨询专家 <span aria-hidden="true">›</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="purchase-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-icon" aria-hidden="true"></div>
+      <h2 id="dialog-title">Halo One 即将发售</h2>
+      <p>这是一个产品官网演示。真实购买功能可在接入商品与支付系统后启用。</p>
+      <button class="button" id="purchase-close" type="button">知道了</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© 2026 Halo Audio. 本站为概念演示。</span>
+      <div class="footer-links"><a href="#overview">隐私</a><a href="#overview">条款</a><a href="#overview">支持</a></div>
+    </div>
+  </footer>
+
+  <script>
+    document.body.classList.remove('no-js');
+    const header = document.querySelector('#site-header');
+    const menuToggle = document.querySelector('#menu-toggle');
+    const navLinks = document.querySelector('#nav-links');
+    const dialog = document.querySelector('#purchase-dialog');
+
+    function setMenu(open) {
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+      navLinks.classList.toggle('is-open', open);
+    }
+    function openPurchase() { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open',''); }
+    function closePurchase() { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
+
+    menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+    navLinks.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+    document.querySelector('#purchase-open').addEventListener('click', openPurchase);
+    document.querySelector('#purchase-close').addEventListener('click', closePurchase);
+    dialog.addEventListener('click', event => { if (event.target === dialog) closePurchase(); });
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 12), { passive:true });
+
+    const revealItems = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold:.12 });
+      revealItems.forEach(item => observer.observe(item));
+    } else {
+      revealItems.forEach(item => item.classList.add('is-visible'));
+    }
+  </script>
+</body>
+</html>
